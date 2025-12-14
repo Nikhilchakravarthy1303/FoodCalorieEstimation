@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Daily Calorie Needs - NutriSnap</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap');
+
+        :root {
+            --primary-bg: #0f172a;
+            --text-color-light: #f8fafc;
+            --text-color-muted: #94a3b8;
+            --accent-primary: #38bdf8;
+            --accent-secondary: #818cf8;
+            --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+
+            --color-protein: #4AD9B8;
+            --color-fat: #FF6B47;
+            --color-carbs: #FFD93D;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: var(--primary-bg);
+            color: var(--text-color-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background Mesh Gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.15) 0%, transparent 50%);
+            z-index: -1;
+            animation: pulse 15s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3em;
+            font-weight: 800;
+            margin: 0 0 10px 0;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-color-muted);
+            font-size: 1.1em;
+        }
+
+        .main-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 50px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+        }
+
+        .calorie-display {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .calorie-number {
+            font-family: 'Outfit', sans-serif;
+            font-size: 5em;
+            font-weight: 800;
+            margin: 0;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+
+        .calorie-label {
+            font-size: 1.2em;
+            color: var(--text-color-muted);
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .macro-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .macro-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+        }
+
+        .macro-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5em;
+            font-weight: 700;
+            margin: 0 0 5px 0;
+        }
+
+        .macro-label {
+            color: var(--text-color-muted);
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-section {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .info-section h3 {
+            font-family: 'Outfit', sans-serif;
+            margin-top: 0;
+            color: var(--accent-primary);
+        }
+
+        .info-section p {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        @media (max-width: 768px) {
+            .main-card {
+                padding: 30px 20px;
+            }
+
+            .calorie-number {
+                font-size: 3.5em;
+            }
+
+            .header h1 {
+                font-size: 2.2em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Your Daily Calorie Needs</h1>
+            <p>Based on your profile and activity level</p>
+        </div>
+
+        <div class="main-card">
+            <div class="calorie-display">
+                <div class="calorie-number">{{ calories }}</div>
+                <div class="calorie-label">Calories per Day</div>
+            </div>
+
+            <div class="macro-grid">
+                <div class="macro-card">
+                    <div class="macro-value" style="color: var(--color-carbs);">{{ carbs }}g</div>
+                    <div class="macro-label">Carbohydrates</div>
+                </div>
+                <div class="macro-card">
+                    <div class="macro-value" style="color: var(--color-protein);">{{ protein }}g</div>
+                    <div class="macro-label">Protein</div>
+                </div>
+                <div class="macro-card">
+                    <div class="macro-value" style="color: var(--color-fat);">{{ fat }}g</div>
+                    <div class="macro-label">Fat</div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>About Your Results</h3>
+                <p><strong>Profile:</strong> {{ gender_text }}, {{ age }} years old, {{ weight }}kg, {{ height }}cm</p>
+                <p><strong>Activity Level:</strong> {{ activity_text }}</p>
+                <p><strong>BMR:</strong> {{ bmr }} calories (your body burns this at rest)</p>
+                <p>This calculation is based on similar users in our database with your characteristics. Individual
+                    needs may vary based on metabolism, muscle mass, and health conditions.</p>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <a href="/calorie_calculator" class="btn btn-secondary">Calculate Again</a>
+            <a href="/recognize" class="btn btn-primary">Analyze Your Food</a>
+        </div>
+    </div>
+</body>
+
+</html>

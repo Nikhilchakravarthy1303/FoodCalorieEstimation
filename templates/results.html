@@ -1,83 +1,412 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>Food Image Recognition & Nutrition Visualization</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - NutriSnap</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap');
+
+        :root {
+            --primary-bg: #0f172a;
+            --text-color-light: #f8fafc;
+            --text-color-muted: #94a3b8;
+            --accent-primary: #38bdf8;
+            --accent-secondary: #818cf8;
+            --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+
+            --color-protein: #4AD9B8;
+            --color-fat: #FF6B47;
+            --color-carbs: #FFD93D;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: var(--primary-bg);
+            color: var(--text-color-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background Mesh Gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.15) 0%, transparent 50%);
+            z-index: -1;
+            animation: pulse 15s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3em;
+            font-weight: 800;
+            margin: 0;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .summary-card {
+            background: var(--glass-bg);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .summary-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3em;
+            margin: 0 0 5px 0;
+            font-weight: 800;
+        }
+
+        .summary-card p {
+            margin: 0;
+            color: var(--text-color-muted);
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .food-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .food-image {
+            flex: 1;
+            max-width: 400px;
+            min-height: 300px;
+            position: relative;
+        }
+
+        .food-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .food-info {
+            flex: 1.5;
+            padding: 40px;
+        }
+
+        .food-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5em;
+            margin: 0 0 10px 0;
+            color: var(--text-color-light);
+            text-transform: capitalize;
+            font-weight: 700;
+        }
+
+        .serving-size {
+            color: var(--accent-primary);
+            font-weight: 600;
+            margin-bottom: 30px;
+            display: block;
+            font-size: 1.1em;
+        }
+
+        .nutri-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .nutri-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            transition: background 0.3s ease;
+        }
+
+        .nutri-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nutri-val {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.4em;
+            display: block;
+            color: var(--text-color-light);
+            margin-bottom: 5px;
+        }
+
+        .nutri-label {
+            font-size: 0.85em;
+            color: var(--text-color-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chart-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .chart-section h2 {
+            font-family: 'Outfit', sans-serif;
+            margin-top: 0;
+            margin-bottom: 30px;
+            color: var(--text-color-light);
+        }
+
+        .chart-container {
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 60px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            background: var(--accent-gradient);
+            color: white;
+            padding: 18px 40px;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            display: inline-block;
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.3);
+            margin: 0 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(56, 189, 248, 0.4);
+        }
+
+        @media (max-width: 900px) {
+            .food-card {
+                flex-direction: column;
+            }
+
+            .food-image {
+                max-width: 100%;
+                height: 250px;
+                min-height: auto;
+            }
+
+            .btn {
+                margin: 10px 5px;
+            }
+        }
+    </style>
 </head>
 
-<body class="bg-gray-800">
-    <div class="bg-yellow-400 text-gray-800 text-center py-8">
-        <h1 class="text-4xl font-bold">Results</h1>
-    </div>
-    <div class="container mx-auto my-8 space-y-8">
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Nutritional Analysis</h1>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card" style="border-top: 4px solid var(--text-color-light);">
+                <h3>{{ macro_calc.total_cals | int }}</h3>
+                <p>Total Calories</p>
+            </div>
+            <div class="summary-card" style="border-top: 4px solid var(--color-protein);">
+                <h3 style="color: var(--color-protein);">{{ macro_calc.protein_val | round(1) }}g</h3>
+                <p>Total Protein</p>
+            </div>
+            <div class="summary-card" style="border-top: 4px solid var(--color-carbs);">
+                <h3 style="color: var(--color-carbs);">{{ macro_calc.carbs_val | round(1) }}g</h3>
+                <p>Total Carbs</p>
+            </div>
+        </div>
+
         {% for p in pack %}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div class="bg-white p-4 shadow-md rounded-md">
-                <img src="{{ p.image }}" class="mx-auto" width="400" height="400" />
+        {% if p.food == 'Unknown' or p.food == 'Model Error' %}
+        <div class="food-card" style="border: 1px solid #ef4444; background: rgba(239, 68, 68, 0.1);">
+            <div class="food-info" style="text-align: center;">
+                <h2 class="food-title" style="color: #ef4444;">Could Not Identify Food</h2>
+                <p style="color: var(--text-color-muted); margin-top: 10px;">
+                    We couldn't recognize this food item with high confidence. Please try uploading a clearer image or
+                    searching for the item manually.
+                </p>
             </div>
-            <div class="bg-white p-4 shadow-md rounded-md flex flex-col justify-between">
-                <table class="w-full mb-4">
-                    <thead>
-                        <tr>
-                            <th class="border px-4 py-2">Name</th>
-                            <th class="border px-4 py-2">Probability(%)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for key, value in p.result.items() %}
-                        <tr>
-                            <td class="border px-4 py-2">{{ key }}</td>
-                            <td class="border px-4 py-2">{{ value }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                
+        </div>
+        {% else %}
+        <div class="food-card">
+            {% if p.image %}
+            <div class="food-image">
+                <img src="{{ p.image }}" alt="{{ p.food }}">
+            </div>
+            {% endif %}
 
-                <div class="text-center">
-                    <a href="{{ p.food }}" target="_blank" class="block text-blue-500 hover:underline">Click here for more nutrition information.</a>
+            <div class="food-info">
+                <h2 class="food-title">{{ p.food }}</h2>
+                <span class="serving-size">Serving Size: {{ p.quantity }}g</span>
+
+                <div class="nutri-grid">
+                    {% for nut in p.nutrition %}
+                    <div class="nutri-item">
+                        <span class="nutri-val">{{ nut.value | round(1) }}</span>
+                        <span class="nutri-label">{{ nut.name }}</span>
+                    </div>
+                    {% endfor %}
                 </div>
-                <div class="text-right text-xs text-gray-800">Inception-V3 model trained with food101, Base:100gm</div>
             </div>
-            <div class="bg-white p-4 shadow-md rounded-md">
-                    <h1 class="block mb-2 text-2xl font-bold text-gray-800 bg-yellow-400 px-4 py-2 rounded-lg" for="quantity">{{p.ai.text }}</h1> 
-                    <div class="text-right text-xs text-gray-800">Generative AI</div>      
-            </div>
-            
-
         </div>
+        {% endif %}
         {% endfor %}
-        
-        <h2 class="text-center font-bold text-yellow-400 text-4xl">Nutrition Report</h2>
-        <div id="piechart" class="mx-auto" style="height: 500px;"></div>
-        <div class="text-center ">
-            <a href="/recognize" class="relative border-2 border-yellow-400 bg-transparent py-2.5 px-5 font-medium uppercase text-yellow-400 transition-colors before:absolute before:left-0 before:top-0 before:-z-10 before:h-full before:w-full before:origin-top-left before:scale-x-0 before:bg-yellow-400 before:transition-transform before:duration-300 before:content-[''] hover:text-green-500 hover:border-green-500 before:hover:scale-x-100">Click here to go back</a>
-        </div>
-    </div>
-    <script>
-        google.charts.load('current', {
-            'packages': ['corechart']
-        });
-        google.charts.setOnLoadCallback(drawChart);
 
-        function drawChart() {
-            let dataset = [];
-            dataset.push(['name', 'value']);
-            let wholefood = {{ whole_nutrition|safe }};
-            wholefood.forEach(element => dataset.push([element.name, element.value]));
-            console.log(dataset);
-            let data = google.visualization.arrayToDataTable(dataset);
-            let options = {
-                is3D: false
-            };
-            let chart = new google.visualization.PieChart(document.getElementById('piechart'));
-            chart.draw(data, options);
-        }
-        
-        
-    </script>
+        <div class="chart-section">
+            <h2>Macro Distribution</h2>
+            <div class="chart-container">
+                <canvas id="macroChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Recommendations Section -->
+        {% if recommendations %}
+        <div class="chart-section" style="margin-top: 40px;">
+            <h2>You Might Also Like</h2>
+            <div class="nutri-grid" style="width: 100%;">
+                {% for rec in recommendations %}
+                <div class="nutri-item"
+                    style="text-align: left; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <span class="nutri-val" style="font-size: 1.1em; margin-bottom: 10px;">{{ rec.Food }}</span>
+                        <span class="nutri-label" style="display: block; margin-bottom: 5px;">Calories: <span
+                                style="color: white;">{{ rec.Calories }}</span></span>
+                        <span class="nutri-label" style="display: block; margin-bottom: 5px;">Protein: <span
+                                style="color: var(--color-protein);">{{ rec.Protein }}g</span></span>
+                        <span class="nutri-label" style="display: block;">Fat: <span style="color: var(--color-fat);">{{
+                                rec.Fat }}g</span></span>
+                    </div>
+                    <div style="margin-top: 15px; font-size: 0.8em; color: var(--accent-secondary);">
+                        Match: {{ (rec['Similarity Score'] * 100) | int }}%
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="btn-container">
+            <a href="/recognize" class="btn">Analyze Another Item</a>
+            <a href="/calorie_calculator" class="btn">Calculate Daily Calories</a>
+        </div>
+
+        <script>
+            // Set global Chart.js defaults for dark mode
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+
+            const ctx = document.getElementById('macroChart').getContext('2d');
+            const chartData = {
+                labels: {{ chart_data.labels | tojson }},
+            datasets: [{
+                data: {{ chart_data.quantities | tojson }},
+                backgroundColor: [
+                '#4AD9B8', // Protein (Teal)
+                '#FF6B47', // Fat (Orange)
+                '#FFD93D'  // Carbs (Yellow)
+            ],
+                borderWidth: 0,
+                hoverOffset: 10
+            }]
+        };
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    family: "'Inter', sans-serif",
+                                    size: 14
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+
 </body>
 
 </html>

@@ -1,75 +1,451 @@
 <!DOCTYPE html>
-<html>
- 
+<html lang="en">
+
 <head>
-    <title>Food Recognition & Nutrition Visualization</title>
-<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-</head>
- 
-<body class="bg-gray-800 text-white ">
-    <div class="bg-yellow-400 text-gray-800 text-center py-8">
-        <h1 class="font-bold text-4xl">Upload the food images here.</h1>
-    </div>
- 
-    <div class=" container mx-auto mt-8 text-2xl space-y-4 ">
+    <meta charset="UTF-8">
+    <title>Upload Food Image - NutriSnap</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap');
 
-      <div>
-        <input id="fileInput" class="block w-full text-lg text-gray-900 border border-yellow-300 rounded-lg cursor-pointer bg-yellow-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400" type="file" name="img" multiple />
-      </div>
-
-      <div class="flex flex-row place-content-center">
-      <div>
-        <form enctype="multipart/form-data">
-            
-            <button type="button" onclick="uploadFiles()" class="bg-yellow-400 text-gray-800 px-4 py-2 rounded hover:bg-white mr-4 pr-4">Upload</button>
-        </form>
-      </div>
-      
-      <div>
-        <form action="/predict">
-            <button type="submit" class="bg-yellow-400 text-gray-800 px-4 py-2 rounded hover:bg-white">Recognize</button>
-        </form>
-      </div>
-
-    </div>
-  
-      <div>
-        <ul id="fileList" class="list-disc pl-8"></ul>
-      </div>
-
-    </div>
- 
-    <script>
-        function uploadFiles() {
-            const input = document.getElementById('fileInput');
-            const fileList = document.getElementById('fileList');
-            const files = input.files;
-            fileList.innerHTML = '';
-            for (const file of files) {
-                const listItem = document.createElement('li');
-listItem.textContent = file.name;
-                fileList.appendChild(listItem);
-            }
- 
-            const formData = new FormData();
-            for (const file of files) {
-                formData.append('img', file);
-            }
- 
-            fetch('/upload', {
-                method: 'POST',
-                body: formData
-            }).then(response => {
-                if (response.ok) {
-                    console.log('Files uploaded successfully');
-                } else {
-                    console.error('Error uploading files');
-                }
-            }).catch(error => {
-                console.error('Error uploading files:', error);
-            });
+        :root {
+            --primary-bg: #0f172a;
+            --text-color-light: #f8fafc;
+            --text-color-muted: #94a3b8;
+            --accent-primary: #38bdf8;
+            --accent-secondary: #818cf8;
+            --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --input-bg: rgba(15, 23, 42, 0.6);
         }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text-color-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--primary-bg);
+            overflow-x: hidden;
+        }
+
+        /* Background Mesh Gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(129, 140, 248, 0.15) 0%, transparent 50%);
+            z-index: -1;
+            animation: pulse 15s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .navbar {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 5%;
+            background-color: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.8em;
+            color: var(--text-color-light);
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-wrapper {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 60px 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 60px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(20px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .main-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3em;
+            font-weight: 800;
+            margin: 0 0 10px 0;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-color-muted);
+            font-size: 1.1em;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .action-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .action-card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5em;
+            margin-top: 0;
+            margin-bottom: 30px;
+            color: var(--text-color-light);
+        }
+
+        /* Upload Styles */
+        .file-input-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            padding: 15px 30px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .file-input-label:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        #file-chooser {
+            display: none;
+        }
+
+        .upload-button {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: opacity 0.3s ease;
+        }
+
+        .upload-button:hover {
+            opacity: 0.9;
+        }
+
+        /* Search Styles */
+        .search-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .search-input-field {
+            width: 100%;
+            padding: 15px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1em;
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input-field:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .search-button {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-button:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        /* Popular Foods */
+        .popular-foods-section {
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 40px;
+        }
+
+        .popular-foods-section h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2em;
+            color: var(--text-color-muted);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .food-tags {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .food-tag {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9em;
+            color: var(--text-color-light);
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .food-tag:hover {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        @media (max-width: 768px) {
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 30px;
+            }
+
+            .main-title {
+                font-size: 2.2em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <a href="/" class="logo">Nutri<span>Snap</span></a>
+    </header>
+
+    <div class="main-wrapper">
+        <div class="container">
+            <div class="header">
+                <h1 class="main-title">What's on your plate?</h1>
+                <p class="subtitle">Upload a photo or search for a food item to get started.</p>
+            </div>
+
+            <div class="action-grid">
+                <!-- Upload Card -->
+                <div class="action-card">
+                    <h2>Upload Photo</h2>
+                    <form action="/upload" method="post" enctype="multipart/form-data">
+                        <div class="file-input-wrapper">
+                            <label for="file-chooser" class="file-input-label">
+                                <span id="file-label-text">Choose Image...</span>
+                            </label>
+                            <input type="file" name="img" multiple accept="image/*" id="file-chooser">
+                        </div>
+                        <button type="submit" class="upload-button">Analyze Image</button>
+                    </form>
+                </div>
+
+                <!-- Search Card -->
+                <div class="action-card">
+                    <h2>Search Database</h2>
+                    <form action="/search_text" method="get" class="search-form">
+                        <input type="text" name="query" id="food-search-input" list="food-list-data"
+                            placeholder="e.g. Grilled Chicken" required class="search-input-field">
+                        <datalist id="food-list-data"></datalist>
+
+                        <input type="number" name="weight_g" id="weight-input" list="weight-list-data"
+                            placeholder="Serving Size (g)" value="100" class="search-input-field" required>
+                        <datalist id="weight-list-data"></datalist>
+
+                        <button type="submit" class="search-button">Search Food</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="popular-foods-section">
+                <h2>Popular Searches</h2>
+                <div class="food-tags">
+                    <span class="food-tag">Butternaan</span>
+                    <span class="food-tag">Cupcake</span>
+                    <span class="food-tag">Donuts</span>
+                    <span class="food-tag">French Fries</span>
+                    <span class="food-tag">Garlic Bread</span>
+                    <span class="food-tag">Grilled Cheese Sandwich</span>
+                    <span class="food-tag">Hot Dog</span>
+                    <span class="food-tag">Ice Cream</span>
+                    <span class="food-tag">Lobster Roll Sandwich</span>
+                    <span class="food-tag">Onion Rings</span>
+                    <span class="food-tag">Red Velvet Cake</span>
+                    <span class="food-tag">Strawberry Shortcake</span>
+                    <span class="food-tag">Vada Pav</span>
+                    <span class="food-tag">Waffles</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. UPLOAD BUTTON LOGIC ---
+        document.getElementById('file-chooser').onchange = function () {
+            const labelText = document.getElementById('file-label-text');
+            if (this.files.length === 0) labelText.textContent = 'Choose Image...';
+            else if (this.files.length === 1) labelText.textContent = this.files[0].name;
+            else labelText.textContent = this.files.length + ' files selected';
+        };
+
+        // --- 2. AUTOCOMPLETE & SMART WEIGHT LOGIC ---
+        let foodData = []; // Will store data from API
+
+        function initializeAutocomplete() {
+            // Fetch food list on page load
+            fetch('/api/get_food_data')
+                .then(response => {
+                    if (!response.ok) throw new Error('API network response failed');
+                    return response.json();
+                })
+                .then(data => {
+                    foodData = data;
+                    const foodDatalist = document.getElementById('food-list-data');
+
+                    // Populate Food Datalist for Autocomplete
+                    data.forEach(item => {
+                        const option = document.createElement('option');
+                        option.value = item.name;
+                        foodDatalist.appendChild(option);
+                    });
+                    console.log("Autocomplete data loaded successfully.");
+                })
+                .catch(err => console.error("Error fetching food data:", err));
+        }
+
+        function updateWeightSuggestions() {
+            // Robustly find the selected food name using the displayed name
+            const selectedName = this.value;
+
+            // Find the matching food object based on the exact displayed name
+            const match = foodData.find(item => item.name === selectedName);
+
+            const weightDatalist = document.getElementById('weight-list-data');
+            const weightInput = document.getElementById('weight-input');
+
+            // Clear existing weight options
+            weightDatalist.innerHTML = '';
+
+            // Clear weight input if no match is found, ensuring user enters a new one
+            if (!match) {
+                // Add common suggestions if no specific match
+                [100, 150, 200].forEach(w => {
+                    const option = document.createElement('option');
+                    option.value = w;
+                    weightDatalist.appendChild(option);
+                });
+                return;
+            }
+
+            if (match && match.weights.length > 0) {
+                // Add weights found in Excel
+                match.weights.forEach(w => {
+                    const option = document.createElement('option');
+                    option.value = w;
+                    weightDatalist.appendChild(option);
+                });
+                // Set the default weight to the first available option for convenience
+                weightInput.value = match.weights[0];
+            }
+        }
+
+        // --- Event Listener Setup ---
+        // Run initialization function immediately
+        initializeAutocomplete();
+
+        // Attach listener to update weights when user types or selects a food
+        const foodInput = document.getElementById('food-search-input');
+        foodInput.addEventListener('input', updateWeightSuggestions);
     </script>
 </body>
- 
+
 </html>
